@@ -1,0 +1,155 @@
+
+import { faker } from './fake';
+import type {
+  Quote,
+  loan_product,
+  loan_purpose,
+  property_details,
+  tier,
+  Loan_Type,
+  guaranty,
+  loan_term_bridgeplus,
+  Address,
+  PropertyDetails,
+  Borrower,
+  DealTerms,
+  LoanTerms
+} from './contracts';
+
+function addDays(d: Date, days: number) {
+  const dt = new Date(d);
+  dt.setDate(dt.getDate() + days);
+  return dt;
+}
+
+function randomFrom<T>(arr: T[]): T {
+  const index = faker.number.int({ min: 0, max: arr.length - 1 });
+  return arr[index]!;
+}
+
+const loanProducts: loan_product[] = ['BridgePlus', 'FixNFlip', 'New Construction'];
+const loanPurposes: loan_purpose[] = ['Purchase', 'Refinance'];
+const propertyTypes: property_details[] = ['SFR', '2-4 Unit', 'Condo'];
+const borrowerTiers: tier[] = ['A', 'B', 'C'];
+const channels: Loan_Type[] = ['Standard Retail'];
+const guaranties: guaranty[] = ['Full Recourse', 'Non-Recourse'];
+const loanTermOptions: loan_term_bridgeplus[] = [13, 19, 24];
+
+export function addressFactory(overrides: Partial<Address> = {}): Address {
+  return {
+    firstline: overrides.firstline ?? faker.location.streetAddress(),
+    city: overrides.city ?? faker.location.city(),
+    state: overrides.state ?? 'CA',
+    zipcode: overrides.zipcode ?? parseInt(faker.location.zipCode('#####')),
+  };
+}
+
+/**
+ * Creates a coherent Quote with relationships:
+ * - FICO between 620 and 800 (typical lending ranges)
+ * - liquidity roughly 10–30% of purchase price
+ * - afterCompletedValue >= purchase + rehab (with a margin)
+ * - appraisalFee in realistic bounds
+ * - targetCloseDate ~ 30–60 days ahead
+ */
+export function quoteFactory(overrides: Partial<Quote> = {}): Quote {
+  // Format currency values
+  const formatCurrency = (value: number) => `$${value.toLocaleString('en-US')}`;
+  const formatDate = (date: Date) => date.toISOString().split('T')[0];
+
+  // Extract numeric values from overrides, handling both old and new structures
+  const getPurchasePrice = (): number => {
+    if (overrides.dealTerms?.totalPurchasePrice) {
+      return parseFloat(overrides.dealTerms.totalPurchasePrice.replace(/[$,]/g, ''));
+    }
+    return overrides.totalPurchasePrice ?? faker.number.int({ min: 150_000, max: 750_000 });
+  };
+
+  const getRehabBudget = (): number => {
+    if (overrides.dealTerms?.rehabConBudget) {
+      return parseFloat(overrides.dealTerms.rehabConBudget.replace(/[$,]/g, ''));
+    }
+    return overrides.rehabConBudget ?? faker.number.int({ min: 25_000, max: 250_000 });
+  };
+
+  const basePurchaseNum = getPurchasePrice();
+  const baseRehabNum = getRehabBudget();
+  const minACV = basePurchaseNum + baseRehabNum;
+  const acvBuffer = faker.number.int({ min: 10_000, max: 150_000 });
+
+  const getTargetCloseDate = (): Date => {
+    if (overrides.dealTerms?.targetCloseDate) {
+      return new Date(overrides.dealTerms.targetCloseDate);
+    }
+    return overrides.targetCloseDate ?? addDays(new Date(), faker.number.int({ min: 30, max: 60 }));
+  };
+
+  const getFicoScore = (): number => {
+    if (overrides.borrower?.ficoScore) {
+      return typeof overrides.borrower.ficoScore === 'string' 
+        ? parseInt(overrides.borrower.ficoScore) 
+        : overrides.borrower.ficoScore;
+    }
+    return overrides.FICOScore ?? faker.number.int({ min: 620, max: 800 });
+  };
+
+  const targetCloseDate = getTargetCloseDate();
+  const ficoScore = getFicoScore();
+
+  const propertyDetails: PropertyDetails = overrides.propertyDetails ?? {
+    address: faker.location.streetAddress(),
+    city: faker.location.city(),
+    state: 'CA',
+    zipCode: Number(faker.location.zipCode('#####')),
+  };
+  
+
+  const borrower: Borrower = overrides.borrower ?? {
+    name: faker.person.fullName(),
+    entityName: `${faker.company.name()} Ltd`,
+    ficoScore: ficoScore.toString(),
+    combinedLiquidity: formatCurrency(Math.round(basePurchaseNum * faker.number.float({ min: 0.1, max: 0.3 }))),
+    tier: randomFrom(['A', 'B', 'C', '4', '5'] as string[])
+  };
+
+  const getAfterCompletedVal = (): number => {
+    if (overrides.dealTerms?.afterCompletedVal) {
+      return parseFloat(overrides.dealTerms.afterCompletedVal.replace(/[$,]/g, ''));
+    }
+    return overrides.afterCompletedValue ?? (minACV + acvBuffer);
+  };
+
+  const dealTerms: DealTerms = overrides.dealTerms ?? {
+    targetCloseDate: formatDate(targetCloseDate) as string,
+    totalPurchasePrice: formatCurrency(basePurchaseNum),
+    lesserOfLotOrPurchase: formatCurrency(basePurchaseNum),
+    rehabConBudget: formatCurrency(baseRehabNum),
+    afterCompletedVal: formatCurrency(getAfterCompletedVal()),
+    noofProperties: 1
+  };
+
+  const loanTerms: LoanTerms = overrides.loanTerms ?? {
+    channel: randomFrom(channels),
+    guaranty: randomFrom(guaranties),
+    loanTerm: randomFrom(loanTermOptions).toString(),
+    appraisalFee: formatCurrency(faker.number.int({ min: 450, max: 1200 }))
+  };
+
+  const q: Quote = {
+    quoteName: overrides.quoteName ?? `Quote-${faker.string.alphanumeric(8).toUpperCase()}`,
+    loanProduct: overrides.loanProduct ?? randomFrom(loanProducts),
+    loanPurpose: overrides.loanPurpose ?? randomFrom(loanPurposes),
+    propertyType: overrides.propertyType ?? randomFrom(propertyTypes),
+    propertyDetails,
+    borrower,
+    dealTerms,
+    loanTerms
+  };
+
+  return q;
+}
+
+/** Create N quotes (deterministic per worker thanks to seeded faker) */
+export function quotesFactory(count: number, overrides: Partial<Quote> = {}): Quote[] {
+  return Array.from({ length: count }, () => quoteFactory(overrides));
+}
