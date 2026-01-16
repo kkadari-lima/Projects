@@ -1,5 +1,5 @@
 
-import { faker } from '@faker-js/faker/locale/en_GB';
+import { faker } from '@faker-js/faker/locale/en_US';
 
 // Make randomness deterministic across runs & parallel workers
 const baseSeed = Number(process.env.SEED ?? 12345);

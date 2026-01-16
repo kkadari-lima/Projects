@@ -116,18 +116,38 @@ export interface Address{
     state: string,
     zipcode: number
 }
+
+export interface BaseCustomer{
+    firstname: string,
+    lastname: string,
+    ssn: string
+    firstline: string,
+    city: string,
+    state: any,
+    zipcode: string
+}
+
 export interface Customer{
     firstname: string,
     lastname: string,
     email: string,
     phone: string,
     dob: string;
-    ssn: string
-    address: Address
+    ssn: string,
+    firstline: string,
+    city: string,
+    state: string,
+    zipcode: string
 }
 
 export interface Opportunity{
     opportunityname: string
+}
+
+export interface Entity {
+    entity: string,
+    ein: string,
+    companytype: string,
 }
 
 export interface PropertyDetails {
@@ -154,6 +174,31 @@ export interface DealTerms {
     noofProperties: number
 }
 
+export interface ContactCompany{
+    companyName: string,
+    companyContactName: string,
+    companyPhoneNumber: string,
+    companyEmail: string
+}
+export interface InsuranceCompany{
+    companyName: string,
+    companyContactName: string,
+    companyPhoneNumber: string,
+    companyEmail: string
+}
+
+export interface AccessContact{
+    contactName: string,
+    contactPhoneNumber: string,
+    contactEmail: string
+}
+
+export interface AppraisalPayContact{
+    contactName: string,
+    contactPhoneNumber: string,
+    contactEmail: string
+}
+
 export interface LoanTerms {
     channel: string,
     guaranty: string,
@@ -170,7 +215,12 @@ export interface Quote{
     borrower: Borrower,
     dealTerms: DealTerms,
     loanTerms: LoanTerms,
-    applicant: Customer,
+    customer: Customer,
+    entity: Entity,
+    contactCompany: ContactCompany,
+    insuranceCompany: InsuranceCompany,
+    accessContact: AccessContact,
+    appraisalPayContact: AppraisalPayContact,
     // Legacy fields for backwards compatibility
     address?: Address,
     primaryGuarantor?: string,

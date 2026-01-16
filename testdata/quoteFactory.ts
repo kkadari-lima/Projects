@@ -1,20 +1,32 @@
 
 import { faker } from './fake';
-import type {
-  Quote,
-  loan_product,
-  loan_purpose,
-  property_details,
-  tier,
-  Loan_Type,
-  guaranty,
-  loan_term_bridgeplus,
-  Address,
-  PropertyDetails,
-  Borrower,
-  DealTerms,
-  LoanTerms
+import { createHash } from 'crypto';
+import {
+  type Quote,
+  type loan_product,
+  type loan_purpose,
+  type property_details,
+  type tier,
+  type Loan_Type,
+  type guaranty,
+  type loan_term_bridgeplus,
+  type Address,
+  type PropertyDetails,
+  type Borrower,
+  type DealTerms,
+  type LoanTerms,
+  type ContactCompany,
+  type AppraisalPayContact,
+  type InsuranceCompany,
+  type BaseCustomer,
+  type Customer,
+  stateLookup,
+  Entity,
+  company_type
 } from './contracts';
+import path from 'path';
+import Papa from 'papaparse';
+import { pseudoGlobalDigits } from '../testdata/utilities';
 
 function addDays(d: Date, days: number) {
   const dt = new Date(d);
@@ -35,6 +47,31 @@ const channels: Loan_Type[] = ['Standard Retail'];
 const guaranties: guaranty[] = ['Full Recourse', 'Non-Recourse'];
 const loanTermOptions: loan_term_bridgeplus[] = [13, 19, 24];
 
+let cached: any = undefined
+
+function readDataFile(){
+  if (!cached) {
+    const fs = require('fs');
+    const csvPath = path.resolve('./testdata/dynamic_file_parsed-full.csv');
+    cached = fs.readFileSync(csvPath, 'utf8');
+    //cached = JSON.parse(raw) as baseCustomer;
+  }
+  return cached!;
+}
+
+export function getBaseTestData(){
+  let testData = readDataFile();
+  const parsed = Papa.parse(testData, {
+    header: true,
+    skipEmptyLines: true
+  });
+
+  testData = parsed.data;
+  const randomIndex = Math.floor(Math.random() * testData.length);
+  return testData[randomIndex];
+
+};
+
 export function addressFactory(overrides: Partial<Address> = {}): Address {
   return {
     firstline: overrides.firstline ?? faker.location.streetAddress(),
@@ -43,6 +80,9 @@ export function addressFactory(overrides: Partial<Address> = {}): Address {
     zipcode: overrides.zipcode ?? parseInt(faker.location.zipCode('#####')),
   };
 }
+
+
+
 
 /**
  * Creates a coherent Quote with relationships:
@@ -102,6 +142,14 @@ export function quoteFactory(overrides: Partial<Quote> = {}): Quote {
     state: 'CA',
     zipCode: Number(faker.location.zipCode('#####')),
   };
+
+
+  const entity: Entity = overrides.entity ?? {
+    entity: `${faker.company.name()} Ltd`,
+    //ein: faker.number.int({ min: 100_000_000, max: 999_999_999 }).toString(),
+    ein: pseudoGlobalDigits(9),
+    companytype: randomFrom(company_type),
+  };
   
 
   const borrower: Borrower = overrides.borrower ?? {
@@ -110,6 +158,17 @@ export function quoteFactory(overrides: Partial<Quote> = {}): Quote {
     ficoScore: ficoScore.toString(),
     combinedLiquidity: formatCurrency(Math.round(basePurchaseNum * faker.number.float({ min: 0.1, max: 0.3 }))),
     tier: randomFrom(['A', 'B', 'C', '4', '5'] as string[])
+  };
+
+  const customer = (): Customer =>{
+    const base: BaseCustomer = getBaseTestData();
+    const other: Partial<Customer> = {
+      email: faker.internet.email().toLowerCase(),
+      phone: faker.string.numeric(10),
+      dob: faker.date.birthdate({ min: 18, max: 90, mode: 'age' }).toISOString().split('T')[0] as string,
+      //state: stateLookup[base.state] as string
+    }
+    return { ...base, ...other } as Customer;
   };
 
   const getAfterCompletedVal = (): number => {
@@ -135,15 +194,47 @@ export function quoteFactory(overrides: Partial<Quote> = {}): Quote {
     appraisalFee: formatCurrency(faker.number.int({ min: 450, max: 1200 }))
   };
 
+  const contactCompany: ContactCompany = overrides.contactCompany ?? {
+    companyName: faker.company.name(),
+    companyContactName: faker.location.streetAddress(),
+    companyPhoneNumber: faker.string.numeric(10),
+    companyEmail: faker.internet.email(),
+  };
+
+  const insuranceCompany: InsuranceCompany = overrides.insuranceCompany ?? {
+    companyName: faker.company.name(),
+    companyContactName: faker.person.fullName(),
+    companyPhoneNumber: faker.string.numeric(10),
+    companyEmail: faker.internet.email(),
+  };
+
+  const accessContact = overrides.accessContact ?? {
+    contactName: faker.person.fullName(),
+    contactPhoneNumber: faker.string.numeric(10),
+    contactEmail: faker.internet.email(),
+  };
+
+  const appraisalPayContact: AppraisalPayContact = overrides.appraisalPayContact ?? {
+    contactName: faker.person.fullName(),
+    contactPhoneNumber: faker.string.numeric(10),
+    contactEmail: faker.internet.email(),
+  };
+
   const q: Quote = {
     quoteName: overrides.quoteName ?? `Quote-${faker.string.alphanumeric(8).toUpperCase()}`,
     loanProduct: overrides.loanProduct ?? randomFrom(loanProducts),
     loanPurpose: overrides.loanPurpose ?? randomFrom(loanPurposes),
     propertyType: overrides.propertyType ?? randomFrom(propertyTypes),
+    contactCompany,
+    insuranceCompany,
+    accessContact,
+    appraisalPayContact,
     propertyDetails,
     borrower,
     dealTerms,
-    loanTerms
+    loanTerms,
+    customer: typeof customer === "function" ? customer() : customer,
+    entity,
   };
 
   return q;
@@ -153,3 +244,4 @@ export function quoteFactory(overrides: Partial<Quote> = {}): Quote {
 export function quotesFactory(count: number, overrides: Partial<Quote> = {}): Quote[] {
   return Array.from({ length: count }, () => quoteFactory(overrides));
 }
+
