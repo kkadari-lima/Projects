@@ -19,7 +19,7 @@ export class ApplicationAndAuthorisationPage {
     readonly bankruptcyIndicatorNo = this.page.getByTestId('bankruptcyIndicatorNo');
     readonly foreclosureIndicatorNo = this.page.getByTestId('foreclosureIndicatorNo');
     readonly mortgageDelinquentIndicatorNo = this.page.getByTestId('mortgageDelinquentIndicatorNo');
-    readonly inputPercentage = this.page.getByTestId('input-percentage-nNJlTNUJHSiEPljK2130');
+    readonly inputPercentage = this.page.locator('[data-testid^="input-percentage-"]');
    readonly nextButton = this.page.getByRole('button', { name: 'Next Step' })
 
     async fillEstimatedCreditScoreAndIndicators(quote: Quote) {
@@ -37,7 +37,13 @@ export class ApplicationAndAuthorisationPage {
     }
 
     async clickNextStep() {
+        //await this.page.waitForLoadState('networkidle', { timeout: 20_000 });
         await this.nextButton.click();
-        // await expect(this.page.getByRole('link', { name: 'Application & Authorization' })).toBeVisible();
+        await expect(this.page.getByRole('link', { name: 'Application & Authorization' })).toBeVisible();
+    }
+
+    async fillInAuthorisationPageAndGotoNextPage(quote: Quote){
+        await this.fillEstimatedCreditScoreAndIndicators(quote);
+        await this.clickNextStep();
     }
 }

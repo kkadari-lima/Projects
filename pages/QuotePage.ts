@@ -50,6 +50,8 @@ export class QuotePage {
   readonly rehabConBudgetInput = this.page.locator('input[name="rehabConBudget"]');
   readonly afterCompletedValInput = this.page.locator('input[name="afterCompletedVal"]');
   readonly enterValueInput = this.page.getByPlaceholder('Enter value', { exact: true });
+  readonly existingDebtAmountInput = this.page.locator('input[name="payoff"]')
+  //await page.locator('select[name="existingDebtStatus"]').selectOption('FreeClear');
 
   // Opportunity details section
   readonly selectOppButton = this.page.getByRole('button', { name: 'Select', exact: true });
@@ -124,7 +126,7 @@ export class QuotePage {
     await this.borrowingEntityInput.fill(quote.borrower.entityName);
     await this.FICOScore.fill(quote.borrower.ficoScore.toString());
     await this.combinedLiquidityInput.fill(quote.borrower.combinedLiquidity);
-    await this.borrowerTierSelect.selectOption(quote.borrower.tier);
+    await this.borrowerTierSelect.selectOption(String(quote.borrower.tier));
   }
 
   async fillDealTermsSection(quote: Quote){
@@ -137,6 +139,9 @@ export class QuotePage {
     if(quote.loanProduct != 'BridgePlus'){
       await this.rehabConBudgetInput.fill(quote.dealTerms.rehabConBudget);
       await this.afterCompletedValInput.fill(quote.dealTerms.afterCompletedVal);
+    }
+    if(quote.loanProduct == 'New Construction'){
+      await this.existingDebtAmountInput.fill(quote.dealTerms.existingDebtAmount);
     }
 
     await this.enterValueInput.fill(quote.dealTerms.noofProperties.toString());

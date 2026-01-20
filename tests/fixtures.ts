@@ -10,8 +10,8 @@ type Fixtures = {
 export const test = base.extend<Fixtures>({
   quote: async ({}, use) => {
     const q = quoteFactory({
-      //loanProduct: 'BridgePlus',
-      //loanPurpose: 'Purchase',
+      loanProduct: 'New Construction',
+      loanPurpose: 'Purchase',
       //borrowerTier: 'A',
     });
     await use(q);

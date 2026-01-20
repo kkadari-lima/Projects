@@ -36,6 +36,7 @@ export class StartALoanPage {
   readonly stateInput = this.page.locator('#o-new-loan-customer-details__form__state');
   readonly zipInput = this.page.getByRole('spinbutton', { name: 'Zipcode' });
   readonly createCustomerButton = this.page.getByRole('button', { name: 'Create new customer' });
+  readonly searchRow = this.customerTable.locator('tr, [role="row"], div');
 
   // Entity details
   readonly entityRadio = this.page.getByRole('radio', { name: 'I know which entity I want to' });
@@ -49,20 +50,35 @@ export class StartALoanPage {
   readonly createNewEntityButton = this.page.getByTestId('createNewEntity-button');
   readonly mainPage = this.page.getByRole('main');
 
-  
-async waitForSelectForCustomerReady() {
-  await expect(this.selectCustomerButton).toBeVisible();
-  await expect(this.selectCustomerButton).toBeEnabled();
-}
+  //Quote - Borrower & Loan Summary
+  readonly quoteNameInput = this.page.getByRole('textbox', { name: 'Quote name' });
+  readonly loanProductSelect = this.page.locator('select[name="loanProduct"]');
+  readonly loanPurposeSelect = this.page.locator('select[name="loanPurpose"]');
+  readonly propertyTypeSelect = this.page.locator('select[name="propertyType"]');
+  readonly propertyAddressInput = this.page.locator('input[name="propertyAddress"]');
+  readonly cityQuoteInput = this.page.locator('#m-loan-summary-short-term__form__field--city');
+  readonly stateSelect = this.page.locator('#m-loan-summary-short-term__form__field--state');
+  readonly zipCodeInput = this.page.getByRole('spinbutton', { name: 'Zip code' });
+  readonly loanNumberInput = this.page.getByPlaceholder('Enter number');
+  readonly combinedLiquidityInput = this.page.locator('input[name="combinedLiquidity"]');
+  readonly borrowerTierSelect = this.page.locator('select[name="borrowerTier"]');
+
+
+
+  async waitForSelectForCustomerReady() {
+    await expect(this.selectCustomerButton).toBeVisible();
+    await expect(this.selectCustomerButton).toBeEnabled();
+  }
 
 
   async searchAndSelectCustomer(quote: Quote) {
-    const customerName = quote.customer.firstname + ' ' + quote.customer.lastname;
+    let customerName = quote.customer.firstname + ' ' + quote.customer.lastname;
     await this.customerYesRadio.check();
     await this.selectButton.click();
     await this.customerSearchbox.fill(customerName);
     await this.customerSearchbox.press('Enter');
-    const row = this.customerTable.locator('tr, [role="row"], div').filter({ hasText: customerName });
+    const row = this.searchRow.filter({ hasText: new RegExp(customerName, 'i') });
+    //customerName = String(row.first().textContent());
     await expect.soft(row.first()).toBeVisible({ timeout: 20_000 });
 
     if (await row.count() > 0) {
@@ -162,31 +178,29 @@ async waitForSelectForCustomerReady() {
     await this.page.locator('input[name="opportunity-name"]').click();
     await this.page.locator('input[name="opportunity-name"]').fill(oppName);
     await this.page.getByRole('button', { name: 'Create New Opportunity' }).click();
-
+    await expect(this.page.getByRole('main')).toContainText('Opportunity succesfully created');
   }
+
 
 
   async fillinBorrower(quote: Quote) {
-    new QuotePage(this.page).fillLoanSummarysection(quote);
-    new QuotePage(this.page).fillBorrowerInfoSection(quote);
-    /*
-      await this.page.getByRole('textbox', { name: 'Quote name' }).fill('record quote one');
-      await this.page.locator('select[name="loanProduct"]').selectOption('FixNFlip');
-      await this.page.locator('select[name="loanPurpose"]').selectOption('Purchase');
-      await this.page.locator('select[name="propertyType"]').selectOption('SFR');
-      await this.page.locator('input[name="propertyAddress"]').fill('test');
-      await this.page.locator('#m-loan-summary-short-term__form__field--city').fill('city');
-      await this.page.locator('#m-loan-summary-short-term__form__field--state').selectOption('CA');
-      await this.page.getByRole('spinbutton', { name: 'Zip code' }).fill('12322');
-      await this.page.getByPlaceholder('Enter number').fill('700');
-      await this.page.locator('input[name="combinedLiquidity"]').fill('$100,0000');
-      await this.page.locator('select[name="borrowerTier"]').selectOption('3');
-      */
+
+    await this.quoteNameInput.fill(quote.quoteName);
+    await this.loanProductSelect.selectOption(quote.loanProduct);
+    await this.loanPurposeSelect.selectOption(quote.loanPurpose);
+    await this.propertyTypeSelect.selectOption(quote.propertyType);
+    await this.propertyAddressInput.fill(quote.propertyDetails.address);
+    await this.cityQuoteInput.fill(quote.propertyDetails.city);
+    await this.stateSelect.selectOption(quote.propertyDetails.state);
+    await this.zipCodeInput.fill(String(quote.propertyDetails.zipCode));
+    await this.loanNumberInput.fill(quote.borrower.ficoScore.toString());
+    await this.combinedLiquidityInput.fill(quote.borrower.combinedLiquidity);
+    await this.borrowerTierSelect.selectOption(String(quote.borrower.tier));
+
   }
 
-
   async fillinLoanTerms(quote: Quote) {
-    new QuotePage(this.page).fillloanTermsSection(quote);
+    await new QuotePage(this.page).fillloanTermsSection(quote);
 
     /*
       await this.page.locator('select[name="channel"]').selectOption('Standard Retail');
@@ -197,7 +211,7 @@ async waitForSelectForCustomerReady() {
   }
 
   async fillinDealTerms(quote: Quote) {
-    new QuotePage(this.page).fillDealTermsSection(quote);
+    await new QuotePage(this.page).fillDealTermsSection(quote);
     /*
       await this.page.locator('section').filter({ hasText: 'You need to choose one of our' }).nth(2).click();
       await this.page.locator('input[name="targetCloseDate"]').fill('2026-01-10');
@@ -217,14 +231,14 @@ async waitForSelectForCustomerReady() {
 
   async assignMembers() {
     await this.page.getByRole('button', { name: 'Assign members', exact: true }).click();
-    // await expect(this.page.getByRole('heading', { name: 'View members' })).toBeVisible();
+    await expect(this.page.getByRole('heading', { name: 'View members' })).toBeVisible();
 
     await this.page.getByTestId('assign-members').click();
-    // await expect(this.page.getByRole('heading', { name: 'Assign members' })).toBeVisible();
+   await expect(this.page.getByRole('heading', { name: 'Assign members' })).toBeVisible();
 
     await this.page.getByTestId('Sergey Volokhov60qbDEgi7sVYnGRIVWK7YkgLmJf2').check();
     await this.page.getByRole('button', { name: 'Assign', exact: true }).click();
-    // await expect(this.page.getByRole('heading', { name: 'View members' })).toBeVisible();
+   await expect(this.page.getByRole('heading', { name: 'View members' })).toBeVisible();
 
     await this.page.locator('section').filter({ hasText: 'View membersHere’s a list of' }).getByTestId('closeIcon').click();
 
@@ -232,9 +246,9 @@ async waitForSelectForCustomerReady() {
 
   async fillLoanDetails(quote: Quote) {
     await this.fillinBorrower(quote);
-    await this.fillLoanDetails(quote);
     await this.fillinDealTerms(quote);
     await this.fillinLoanTerms(quote);
+    //await this.page.pause();
     await this.calculateQuote();
     await this.assignMembers();
     await this.startNewLoan();

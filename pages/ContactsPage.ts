@@ -46,4 +46,12 @@ export class ContactsPage {
     await expect(this.primarySponsorButton).toBeVisible();
   }
 
+  async fillinContactsPageAndGotoApplicationAndAuthorisationPage(quote: Quote) {
+    await this.fillCompanyContactInfo(quote);
+    await this.fillInsuranceContactInfo(quote);
+    await this.fillAccessContactInfo(quote);
+    await this.clickNextStep();
+  }
+
+
 }

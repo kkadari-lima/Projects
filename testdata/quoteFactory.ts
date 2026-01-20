@@ -42,17 +42,17 @@ function randomFrom<T>(arr: T[]): T {
 const loanProducts: loan_product[] = ['BridgePlus', 'FixNFlip', 'New Construction'];
 const loanPurposes: loan_purpose[] = ['Purchase', 'Refinance'];
 const propertyTypes: property_details[] = ['SFR', '2-4 Unit', 'Condo'];
-const borrowerTiers: tier[] = ['A', 'B', 'C'];
+//const borrowerTiers: tier[] = ['1', '2', '3', '4', '5'];
 const channels: Loan_Type[] = ['Standard Retail'];
 const guaranties: guaranty[] = ['Full Recourse', 'Non-Recourse'];
-const loanTermOptions: loan_term_bridgeplus[] = [13, 19, 24];
+const loanTermOptions: loan_term_bridgeplus[] = [19]; //loan_term_bridgeplus[] = [13, 19, 24];
 
 let cached: any = undefined
 
-function readDataFile(){
+export function readDataFile(filepath: string){
   if (!cached) {
     const fs = require('fs');
-    const csvPath = path.resolve('./testdata/dynamic_file_parsed-full.csv');
+    const csvPath = path.resolve(filepath);
     cached = fs.readFileSync(csvPath, 'utf8');
     //cached = JSON.parse(raw) as baseCustomer;
   }
@@ -60,7 +60,7 @@ function readDataFile(){
 }
 
 export function getBaseTestData(){
-  let testData = readDataFile();
+  let testData = readDataFile('./testdata/dynamic_file_parsed-full.csv');
   const parsed = Papa.parse(testData, {
     header: true,
     skipEmptyLines: true
@@ -81,7 +81,10 @@ export function addressFactory(overrides: Partial<Address> = {}): Address {
   };
 }
 
-
+export function allowedTierRange(product: loan_product): { min: tier; max: tier } {
+  if (product === 'New Construction') return { min: 3, max: 5 };
+  return { min: 1, max: 5 }; // FixNFlip, BridgePlus
+}
 
 
 /**
@@ -112,6 +115,14 @@ export function quoteFactory(overrides: Partial<Quote> = {}): Quote {
     return overrides.rehabConBudget ?? faker.number.int({ min: 25_000, max: 250_000 });
   };
 
+  
+  const existingDebtAmount = (): number => {
+    if (overrides.dealTerms?.existingDebtAmount) {
+      return parseFloat(overrides.dealTerms.existingDebtAmount.replace(/[$,]/g, ''));
+    }
+    return overrides.existingDebtAmount ?? faker.number.int({ min: 2_000, max: 5_000 });
+  };
+  const baseDebtAmount = existingDebtAmount();
   const basePurchaseNum = getPurchasePrice();
   const baseRehabNum = getRehabBudget();
   const minACV = basePurchaseNum + baseRehabNum;
@@ -130,7 +141,7 @@ export function quoteFactory(overrides: Partial<Quote> = {}): Quote {
         ? parseInt(overrides.borrower.ficoScore) 
         : overrides.borrower.ficoScore;
     }
-    return overrides.FICOScore ?? faker.number.int({ min: 620, max: 800 });
+    return overrides.FICOScore ?? faker.number.int({ min: 700, max: 800 });
   };
 
   const targetCloseDate = getTargetCloseDate();
@@ -151,13 +162,16 @@ export function quoteFactory(overrides: Partial<Quote> = {}): Quote {
     companytype: randomFrom(company_type),
   };
   
+  const loanProduct= overrides.loanProduct ?? randomFrom(loanProducts)
+  const { min, max } = allowedTierRange(loanProduct);
 
   const borrower: Borrower = overrides.borrower ?? {
     name: faker.person.fullName(),
     entityName: `${faker.company.name()} Ltd`,
     ficoScore: ficoScore.toString(),
-    combinedLiquidity: formatCurrency(Math.round(basePurchaseNum * faker.number.float({ min: 0.1, max: 0.3 }))),
-    tier: randomFrom(['A', 'B', 'C', '4', '5'] as string[])
+    combinedLiquidity: formatCurrency(Math.round(basePurchaseNum * faker.number.float({ min: 5.0, max: 10.0 }))),
+    tier: (overrides.borrowerTier ??
+      faker.number.int({ min, max })) as tier
   };
 
   const customer = (): Customer =>{
@@ -183,6 +197,7 @@ export function quoteFactory(overrides: Partial<Quote> = {}): Quote {
     totalPurchasePrice: formatCurrency(basePurchaseNum),
     lesserOfLotOrPurchase: formatCurrency(basePurchaseNum),
     rehabConBudget: formatCurrency(baseRehabNum),
+    existingDebtAmount: formatCurrency(baseDebtAmount),
     afterCompletedVal: formatCurrency(getAfterCompletedVal()),
     noofProperties: 1
   };
@@ -196,7 +211,7 @@ export function quoteFactory(overrides: Partial<Quote> = {}): Quote {
 
   const contactCompany: ContactCompany = overrides.contactCompany ?? {
     companyName: faker.company.name(),
-    companyContactName: faker.location.streetAddress(),
+    companyContactName: faker.person.fullName(),
     companyPhoneNumber: faker.string.numeric(10),
     companyEmail: faker.internet.email(),
   };
@@ -222,7 +237,7 @@ export function quoteFactory(overrides: Partial<Quote> = {}): Quote {
 
   const q: Quote = {
     quoteName: overrides.quoteName ?? `Quote-${faker.string.alphanumeric(8).toUpperCase()}`,
-    loanProduct: overrides.loanProduct ?? randomFrom(loanProducts),
+    loanProduct,
     loanPurpose: overrides.loanPurpose ?? randomFrom(loanPurposes),
     propertyType: overrides.propertyType ?? randomFrom(propertyTypes),
     contactCompany,

@@ -21,9 +21,16 @@ export class ApplicationPage {
   readonly nextStepButton = this.page.getByRole('button', { name: 'Next Step' });
   readonly applicationCompletedLink = this.page.getByRole('link', { name: 'Application Completed' });
 
-  async openAndFillInitialApplication() {
+  //Exit strategy is always Sell and Completion to < 13 months, all questions to no
+  //Fills the application and clicks Next button
+  async openAndFillInitialApplication(quote: Quote) {
     await this.openApplicationButton.click();
     await this.exitStrategySelect.selectOption('Sell');
+    if (quote.loanProduct === 'New Construction') {
+      await this.page.getByLabel('Development strategy').selectOption('rebuild');
+      await this.page.getByLabel('Lot status').selectOption('purchasing');
+      //await this.page.getByLabel('Anticipated completion').selectOption('Less than 13 Months');
+    }
     await this.propertyTypeWillChangeNo.check();
     await this.isPropertyRequireAnyZoningChangesNo.check();
     await this.subdivideOrPartialReleasesNo.check();
@@ -31,6 +38,17 @@ export class ApplicationPage {
     await this.addingLivableSquareFootageNo.check();
     await this.expandingTheBuildingEnvelopeNo.check();
     await this.anticipatedCompletionSelect.selectOption('Less than 13 Months');
+
+    if (quote.loanProduct === 'New Construction') {
+      await this.page.getByLabel('Development strategy').selectOption('rebuild');
+      await this.page.getByLabel('Lot status').selectOption('purchasing');
+      //await this.page.getByLabel('Anticipated completion').selectOption('Less than 13 Months');
+    }
+    //wait for all existing network calls to be completed
+    //await this.page.waitForLoadState('networkidle', { timeout: 40_000 });
+    //await this.page.waitForLoadState('domcontentloaded', { timeout: 40_000 });
+    //await this.page.waitForTimeout(20000);
+    await expect(this.page.locator('.loading-spinner')).toBeHidden({ timeout: 60000 });
     await this.nextStepButton.click();
     await expect(this.applicationCompletedLink).toBeVisible();
   }

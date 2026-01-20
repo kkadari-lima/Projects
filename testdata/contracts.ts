@@ -1,9 +1,9 @@
-export const countries = ['United States', 'China', 'Colombia', 'India', 'Brazil', 'Russia', 'Japan', 'United Kingdom', 'Germany', 'France', 'Italy', 'Canada','South Korea', 'Spain', 'Mexico', 'Indonesia', 'Netherlands', 'Turkey', 'Saudi Arabia', 'Switzerland'];
+export const countries = ['United States', 'China', 'Colombia', 'India', 'Brazil', 'Russia', 'Japan', 'United Kingdom', 'Germany', 'France', 'Italy', 'Canada', 'South Korea', 'Spain', 'Mexico', 'Indonesia', 'Netherlands', 'Turkey', 'Saudi Arabia', 'Switzerland'];
 export const name = ['Juan Carlos', 'Maria Jose', 'Luis Miguel', 'Ana Maria', 'Pedro Antonio', 'Laura Isabel', 'Jose Luis', 'Elena Sofia', 'Javier Alejandro', 'Carmen Rosa', 'Diego Armando', 'Paula Andrea', 'Francisco Javier', 'Isabel Cristina', 'Andres Felipe', 'Camila Alejandra', 'Ricardo Enrique', 'Sara Gabriela', 'Daniel Alejandro'];
 export const lastNames = ['Smith', 'Johnson', 'Williams', 'Jones', 'Brown', 'Davis', 'Miller', 'Wilson', 'Moore', 'Taylor', 'Anderson', 'Thomas', 'Jackson', 'White', 'Harris', 'Martin', 'Thompson', 'Garcia', 'Martinez', 'Robinson'];
 export const company = ["Apple Inc.", "Microsoft Corporation", "Amazon.com Inc.", "Alphabet Inc. (Google)", "Facebook Inc.", "Tesla, Inc.", "Alibaba Group Holding Limited", "Tencent Holdings Limited", "Johnson N Johnson", "Procter N Gamble Co.", "JPMorgan Chase N Co.", "Walmart Inc.", "Berkshire Hathaway Inc.", "Intel Corporation", "Samsung Electronics Co., Ltd.", "Visa Inc.", "Mastercard Incorporated", "Cisco Systems, Inc.", "The Coca-Cola Company", "Toyota Motor Corporation"];
 
-export type property_details = 'Condo' | '2-4 Unit' | 'SFR' 
+export type property_details = 'Condo' | '2-4 Unit' | 'SFR'
 
 export const lot_status = ['Purchasing lot', 'Paying Off Lot Loan', 'Lot Owned Free & Clear'];
 
@@ -31,19 +31,19 @@ export const Property_state = ['Alabama', 'Arizona', 'Arkansas', 'California', '
 
 export const YieldSpreadPremium = ['0%', '0.125%', '0.250%', '0.375%', '0.5%', '0.625%', '0.75%', '0.875%', '1.0%'];
 
-export const submission_type = ['Standard Retail', 'Broker', 'Broker Retail'];  
+export const submission_type = ['Standard Retail', 'Broker', 'Broker Retail'];
 export const fullnames = ['Dante Carlos', 'Dante Jose', 'Dante Miguel', 'Dante Maria', 'Dante Antonio', 'Dante Isabel', 'Dante Luis', 'Dante Sofia', 'Dante Alejandro', 'Dante Rosa', 'Dante Armando', 'Dante Andrea', 'Dante Javier', 'Dante Cristina', 'Dante Felipe', 'Dante Alejandra', 'Dante Enrique', 'Sara Gabriela', 'Daniel Alejandro'];
 export const states = ['California', 'Texas', 'Florida', 'Pennsylvania', 'Alabama', 'Georgia', 'North Carolina', 'New Jersey', 'Virginia'];
 export const cities = ['New York', 'Los Angeles', 'Chicago', 'Houston', 'Phoenix', 'Philadelphia', 'San Antonio', 'San Diego', 'Dallas', 'San Jose', 'Austin', 'Jacksonville', 'San Francisco', 'Columbus', 'Indianapolis', 'Fort Worth', 'Charlotte', 'Seattle', 'Denver', 'Washington', 'Boston', 'El Paso', 'Detroit', 'Nashville', 'Memphis', 'Portland', 'Oklahoma City', 'Las Vegas', 'Louisville', 'Baltimore'];
 
-export type loan_product = 'FixNFlip' | 'New Construction' | 'BridgePlus' | 'DSCR';
+export type loan_product = 'FixNFlip' | 'New Construction' | 'BridgePlus';
 export type loan_purpose = 'Purchase' | 'Refinance';
 export type property_type = 'SFR' | '2-4 Unit' | 'Condo';
 
-export type guaranty = 'Full Recourse' | 'Non-Recourse' ;
+export type guaranty = 'Full Recourse' | 'Non-Recourse';
 export const loan_term = ['19'];
-export type loan_term_bridgeplus = 13 | 19 | 24 ;
-export type tier = '4' | '5' | 'A' | 'B' | 'C';
+export type loan_term_bridgeplus = 13 | 19 | 24;
+export type tier = 1 | 2 | 3 | 4 | 5;
 
 export const rlo_channel = ['Standard Retail', 'Broker', 'Broker Retail'];
 export const existing_debt_status = ['Purchase', 'Free & Clear', 'Payoff Existing Mortgage'];
@@ -104,20 +104,20 @@ export const stateLookup = {
     WY: "Wyoming"
 };
 
-export interface User{
+export interface User {
     username: string,
     password: string,
     sessionid: string
 }
 
-export interface Address{
+export interface Address {
     firstline: string,
     city: string,
     state: string,
     zipcode: number
 }
 
-export interface BaseCustomer{
+export interface BaseCustomer {
     firstname: string,
     lastname: string,
     ssn: string
@@ -127,7 +127,7 @@ export interface BaseCustomer{
     zipcode: string
 }
 
-export interface Customer{
+export interface Customer {
     firstname: string,
     lastname: string,
     email: string,
@@ -140,7 +140,7 @@ export interface Customer{
     zipcode: string
 }
 
-export interface Opportunity{
+export interface Opportunity {
     opportunityname: string
 }
 
@@ -162,7 +162,7 @@ export interface Borrower {
     entityName: string,
     ficoScore: string | number,
     combinedLiquidity: string,
-    tier: string
+    tier: number
 }
 
 export interface DealTerms {
@@ -171,29 +171,30 @@ export interface DealTerms {
     lesserOfLotOrPurchase: string,
     rehabConBudget: string,
     afterCompletedVal: string,
+    existingDebtAmount: string,
     noofProperties: number
 }
 
-export interface ContactCompany{
+export interface ContactCompany {
     companyName: string,
     companyContactName: string,
     companyPhoneNumber: string,
     companyEmail: string
 }
-export interface InsuranceCompany{
+export interface InsuranceCompany {
     companyName: string,
     companyContactName: string,
     companyPhoneNumber: string,
     companyEmail: string
 }
 
-export interface AccessContact{
+export interface AccessContact {
     contactName: string,
     contactPhoneNumber: string,
     contactEmail: string
 }
 
-export interface AppraisalPayContact{
+export interface AppraisalPayContact {
     contactName: string,
     contactPhoneNumber: string,
     contactEmail: string
@@ -206,7 +207,7 @@ export interface LoanTerms {
     appraisalFee: string
 }
 
-export interface Quote{
+export interface Quote {
     quoteName: string,
     loanProduct: loan_product,
     loanPurpose: loan_purpose,
@@ -235,8 +236,25 @@ export interface Quote{
     targetCloseDate?: Date,
     totalPurchasePrice?: number,
     rehabConBudget?: number,
+    existingDebtAmount?: number,
     afterCompletedValue?: number,
-    noofProperties?: number
+    noofProperties?: number,
+    //parameters to run the test in data driven mode
+    username?: string,
+    password?: string,
+    applicationUrl?: string,
+    dologin?: string,
+    doquote?: string,
+    doloan?: string,
+    doapplication?: string,
+    dodocumentUpload?: string,
+    doapplAndAuthorisation?: string,
+    doContacts?: string,
+    doAppraisal?: string,
+    doCredit?: string,
+    dofinaldocumentUpload?: string,
+    doSubmit?: string,
+
 }
 
 
