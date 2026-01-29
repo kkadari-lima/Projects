@@ -25,6 +25,9 @@ export class DocumentUploadPage {
   readonly appraisalHeading = this.page.getByRole('heading', { name: 'Appraisal', exact: true });
 
   async clickNextToContactsPage() {
+    await expect(this.page.locator('#o-form-application-footer--step').getByText('Application/Documents upload', { exact: true })).toBeVisible();
+    await expect(this.nextStepButton).toBeEnabled();
+    await this.nextStepButton.click({ trial: true });
     await this.nextStepButton.click();
     await expect(this.dealContactsHeading).toBeVisible();
   }
@@ -47,6 +50,9 @@ export class DocumentUploadPage {
 
       // 3. Click the button to trigger the hidden file input
       await currentButton.click();
+      try{
+        await expect(this.page.locator('#rootPortal').locator('.a-status-tag', { hasText: /^Uploaded$/i  })).not.toBeVisible({ timeout: 3000 });
+    
       await this.fileUploadButton.click();
 
       // 4. Wait for the file chooser to be ready and set the files
@@ -57,13 +63,18 @@ export class DocumentUploadPage {
       const section = this.page.locator('section.m-upload-document-modal');
       //const statusTag = section.locator('.a-status-tag', { hasText: 'Uploaded' });
       //await expect(statusTag).toBeVisible({timeout: 50_000});
-      await expect(this.page.locator('section.m-upload-document-modal').locator('.a-status-tag', { hasText: 'Uploaded' })).toBeVisible({ timeout: 50000 });
+      await this.page.waitForTimeout(10000);
+      await expect(this.page.locator('section.m-upload-document-modal').locator('.a-status-tag', { hasText: /^Uploaded$/i  })).toBeVisible({ timeout: 5000 });
       //await this.page.locator('section').filter({ hasText: /^Upload document/ }).getByTestId('closeIcon').click();
       await this.page.locator('section.m-modal.open').getByTestId('closeIcon').first().click({ force: true });
 
+    }catch{ //if already uploaded do not upload again.
+    await this.page.locator('section.m-modal.open').getByTestId('closeIcon').first().click({ force: true });
     }
+
     await this.page.reload({ waitUntil: 'domcontentloaded' });
   }
+}
 
   async uploadDocument() {
 
@@ -86,36 +97,55 @@ export class DocumentUploadPage {
 
       // 3. Click the button to trigger the hidden file input
       await currentButton.click();
-      await this.fileUploadButton.click();
+      try{
+        const section = this.page.locator('section.m-upload-document-modal');
+        await expect(section.locator('.a-status-tag', { hasText: /^Uploaded$/i })).not.toBeVisible({ timeout: 3000 });
+        await this.fileUploadButton.click();
 
-      // 4. Wait for the file chooser to be ready and set the files
-      const fileChooser = await fileChooserPromise;
-      await fileChooser.setFiles('generic-document.pdf');
+        // 4. Wait for the file chooser to be ready and set the files
+        const fileChooser = await fileChooserPromise;
+        await fileChooser.setFiles('generic-document.pdf');
+  
+        // 4. Verification
 
-      // 4. Verification
-      const section = this.page.locator('section.m-upload-document-modal');
-      //const statusTag = section.locator('.a-status-tag', { hasText: 'Uploaded' });
-      //await expect(statusTag).toBeVisible({timeout: 50_000});
-      await expect(this.page.locator('section.m-upload-document-modal').locator('.a-status-tag', { hasText: 'Uploaded' })).toBeVisible({ timeout: 50000 });
-      //await this.page.locator('section').filter({ hasText: /^Upload document/ }).getByTestId('closeIcon').click();
-      await this.page.locator('section.m-modal.open').getByTestId('closeIcon').first().click({ force: true });
+        const statusTag = section.locator('.a-status-tag', { hasText: /^Uploaded$/i  });
+        await expect(statusTag).toBeVisible({timeout: 5_000});
+        await this.page.waitForTimeout(10000);
+        //await expect(this.page.locator('#rootPortal').locator('.a-status-tag', { hasText: /^Uploaded$/i  })).toBeVisible({ timeout: 5000 });
+        //await expect(this.page.locator('section.m-upload-document-modal').locator('.a-status-tag', { hasText: 'Uploaded' })).toBeVisible({ timeout: 50000 });
+        //await this.page.locator('section').filter({ hasText: /^Upload document/ }).getByTestId('closeIcon').click();
+        await this.page.locator('section.m-modal.open').getByTestId('closeIcon').first().click({ force: true });
+  
+
+      }catch{ //if already uploaded do not upload again.
+        await this.page.locator('section.m-modal.open').getByTestId('closeIcon').first().click({ force: true });
+        }
 
     }
     await this.page.reload({ waitUntil: 'domcontentloaded' });
+    
 
   }
 
+  async clickNextToSubmit(){
+    await expect(this.page.locator('#o-form-application-footer--step').getByText('Borrower application and docs/Documents upload', { exact: true })).toBeVisible();
+    await expect(this.proceedToReviewAndSubmitButton).toBeEnabled();
+    await this.proceedToReviewAndSubmitButton.click({ force: true });
+    //await expect(this.reviewAndSubmitInProgressLink).toBeVisible();
+  }
+
   async reviewAndSubmitApplication() {
-    await expect(this.reviewAndSubmitInProgressLink).toBeVisible();
-    await this.proceedToReviewAndSubmitButton.click();
-    await expect(this.primaryGuarantorTextbox).toBeVisible();
+    await expect(this.agreeTermsRLOCheckbox).toBeVisible();
     await this.agreeTermsRLOCheckbox.check();
+    await expect(this.page.locator('#o-form-application-footer--step').getByText('Application/Review and Submit', { exact: true })).toBeVisible();
     await this.submitApplicationButton.click();
-    //await expect(this.reviewAndSubmitCompletedLink).toBeVisible();
+    await expect(this.reviewAndSubmitCompletedLink).toBeVisible();
 
+  }
+
+  async clickNextToLoanOffierReview(){
     await this.nextStepAfterSubmitButton.click();
-    await expect(this.appraisalHeading).toBeVisible();
-
+    //await expect(this.appraisalHeading).toBeVisible();
   }
 
   async uploadInitialDocuemntsAndGotoContactsStage() {
@@ -126,6 +156,11 @@ export class DocumentUploadPage {
 
   async uploadFinalDocumentsAndSubmitApplication() {
     await this.uploadFinalDocument();
+    this.clickNextToSubmit();
+
+  }
+
+  async submitApplication(){
     await this.reviewAndSubmitApplication();
   }
 

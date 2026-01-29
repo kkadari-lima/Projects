@@ -23,33 +23,48 @@ export class ContactsPage {
   readonly primarySponsorButton = this.page.getByRole('button', { name: 'Primary Sponsor' });
 
   async fillCompanyContactInfo(quote: Quote) {
-    await this.companyCompanyNameInput.fill(quote.contactCompany.companyName);
-    await this.companyContactNameInput.fill(quote.contactCompany.companyContactName);
-    await this.companyPhoneNumberInput.fill(quote.contactCompany.companyPhoneNumber);
-    await this.companyEmailInput.fill(quote.contactCompany.companyEmail);
+    await this.companyCompanyNameInput.clear();
+    await this.companyCompanyNameInput.pressSequentially(quote.contactCompany.companyName, { delay: 100 });
+    await this.companyContactNameInput.clear();
+    await this.companyContactNameInput.pressSequentially(quote.contactCompany.companyContactName, { delay: 100 });
+    await this.companyPhoneNumberInput.clear();
+    await this.companyPhoneNumberInput.pressSequentially(quote.contactCompany.companyPhoneNumber, { delay: 100 });
+    await this.companyEmailInput.clear();
+    await this.companyEmailInput.pressSequentially(quote.contactCompany.companyEmail, { delay: 100 });
   }
 
   async fillInsuranceContactInfo(quote: Quote) {
-    await this.insuranceCompanyNameInput.fill(quote.insuranceCompany.companyName);
-    await this.insuranceContactNameInput.fill(quote.insuranceCompany.companyContactName);
-    await this.insurancePhoneNumberInput.fill(quote.insuranceCompany.companyPhoneNumber);
-    await this.insuranceEmailInput.fill(quote.insuranceCompany.companyEmail);
+    await this.insuranceCompanyNameInput.clear();
+    await this.insuranceCompanyNameInput.pressSequentially(quote.insuranceCompany.companyName, { delay: 100 });
+    await this.insuranceContactNameInput.clear();
+    await this.insuranceContactNameInput.pressSequentially(quote.insuranceCompany.companyContactName, { delay: 100 });
+    await this.insurancePhoneNumberInput.clear();
+    await this.insurancePhoneNumberInput.pressSequentially(quote.insuranceCompany.companyPhoneNumber, { delay: 100 });
+    await this.insuranceEmailInput.clear();
+    await this.insuranceEmailInput.pressSequentially(quote.insuranceCompany.companyEmail, { delay: 100 });
   }
   async fillAccessContactInfo(quote: Quote) {
-    await this.accessContactNameInput.fill(quote.accessContact.contactName);
-    await this.accessPhoneNumberInput.fill(quote.accessContact.contactPhoneNumber);
-    await this.accessEmailInput.fill(quote.accessContact.contactEmail);
+    await this.accessContactNameInput.clear();
+    await this.accessContactNameInput.pressSequentially(quote.accessContact.contactName, { delay: 100 });
+    await this.accessPhoneNumberInput.clear();
+    await this.accessPhoneNumberInput.pressSequentially(quote.accessContact.contactPhoneNumber, { delay: 100 });
+    await this.accessEmailInput.clear();
+    await this.accessEmailInput.pressSequentially(quote.accessContact.contactEmail, { delay: 100 });
   }
 
   async clickNextStep() {
     await this.nextStepButton.click();
+    await expect(this.primarySponsorButton).toBeVisible({ timeout: 60000 });
     await expect(this.primarySponsorButton).toBeVisible();
   }
 
   async fillinContactsPageAndGotoApplicationAndAuthorisationPage(quote: Quote) {
     await this.fillCompanyContactInfo(quote);
+    await this.page.waitForTimeout(10000);
     await this.fillInsuranceContactInfo(quote);
+    await this.page.waitForTimeout(10000);
     await this.fillAccessContactInfo(quote);
+    await this.page.waitForTimeout(10000);
     await this.clickNextStep();
   }
 

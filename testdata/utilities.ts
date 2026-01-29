@@ -67,3 +67,7 @@ function cryptoRandomSalt(): string {
   const { randomBytes } = require('crypto');
   return randomBytes(16).toString('hex');
 }
+
+export function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}

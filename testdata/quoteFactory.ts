@@ -77,7 +77,7 @@ export function addressFactory(overrides: Partial<Address> = {}): Address {
     firstline: overrides.firstline ?? faker.location.streetAddress(),
     city: overrides.city ?? faker.location.city(),
     state: overrides.state ?? 'CA',
-    zipcode: overrides.zipcode ?? parseInt(faker.location.zipCode('#####')),
+    zipcode: overrides.zipcode ?? faker.location.zipCode('#####').toString().padStart(5, '0'),
   };
 }
 
@@ -151,7 +151,7 @@ export function quoteFactory(overrides: Partial<Quote> = {}): Quote {
     address: faker.location.streetAddress(),
     city: faker.location.city(),
     state: 'CA',
-    zipCode: Number(faker.location.zipCode('#####')),
+    zipCode : faker.location.zipCode('#####').toString().padStart(5, '0'),
   };
 
 
@@ -180,7 +180,7 @@ export function quoteFactory(overrides: Partial<Quote> = {}): Quote {
       email: faker.internet.email().toLowerCase(),
       phone: faker.string.numeric(10),
       dob: faker.date.birthdate({ min: 18, max: 90, mode: 'age' }).toISOString().split('T')[0] as string,
-      //state: stateLookup[base.state] as string
+      state: stateLookup[base.state as keyof typeof stateLookup] as string
     }
     return { ...base, ...other } as Customer;
   };

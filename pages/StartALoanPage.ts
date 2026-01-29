@@ -3,6 +3,7 @@ import dotenv from 'dotenv';
 import path from 'path';
 import type { Quote } from '../testdata/contracts';
 import { QuotePage } from './QuotePage';
+import { escapeRegExp } from '../testdata/utilities';
 
 dotenv.config({ path: path.resolve(__dirname, '.env') });
 
@@ -81,26 +82,30 @@ export class StartALoanPage {
     //customerName = String(row.first().textContent());
     await expect.soft(row.first()).toBeVisible({ timeout: 20_000 });
 
-    if (await row.count() > 0) {
-      await row.first().scrollIntoViewIfNeeded();
-      await this.customerTable.locator(`[data-testid^="${customerName}"]`).first().check();
-      //await row.first().getByRole('checkbox').check();
-      await this.selectCustomerButton.click();
-      await expect(this.page.getByText('Customer succesfully pulled')).toBeVisible();
+    if(await row.count() > 0){
+      try{
+        await row.first().scrollIntoViewIfNeeded();
+        const form = this.page.locator('.m-list-of-customers__form');
+        const radios = form.getByRole('radio');
+        await radios.first().click();
+        await this.selectCustomerButton.click();
+        await expect(this.page.getByText('Customer succesfully pulled')).toBeVisible();
 
-      //Two buttons to go to Entity details
-      await this.entityRadio.check();
-      await this.page.getByTestId('button-no').check();
-
-
-    } else {
+        //Two buttons to go to Entity details
+        await this.entityRadio.check();
+        await this.page.getByTestId('button-no').check();
+      } catch {
+        await this.cancelButton.click();
+        await this.createCustomer(quote);
+      }
+    }else{
       await this.cancelButton.click();
       await this.createCustomer(quote);
-
+    }
+  
       //One button to go to Entity details.
       await this.entityRadio.check();
 
-    }
   }
 
 

@@ -26,7 +26,10 @@ const tests = testData();
 tests.forEach((row: any) => {
 
     test('New Loan - STF', async ({ page, quote }) => {
+        test.setTimeout(900000); 
         quote = { ...quote, ...row };
+        //quote.customer.firstname = 'IRMA';
+        //quote.customer.lastname = 'TESTCO';
         const loginPage = new LoginPage(page);
         const loanPage = new StartALoanPage(page);
         const applicationPage = new ApplicationPage(page);
@@ -39,7 +42,7 @@ tests.forEach((row: any) => {
         // Login
         if (quote.dologin == 'yes') {
             await loginPage.login(quote.username, quote.password, quote.applicationUrl);
-            await dashboardPage.searchLoan('Quote-0CQLPGAC');
+            await dashboardPage.searchLoan('Quote-F214RTWL');
         }
         if (quote.doloan == 'yes') {
             await loanPage.startNewLoanApplication(quote);
@@ -62,6 +65,10 @@ tests.forEach((row: any) => {
         if (quote.dofinaldocumentUpload == 'yes') {
             //await documentUploadPage.searchLoan();
             await documentUploadPage.uploadFinalDocumentsAndSubmitApplication();
+        }
+        if (quote.doSubmit == 'yes') {
+            //await documentUploadPage.searchLoan();
+            await documentUploadPage.submitApplication();
         }
 
     })

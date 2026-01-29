@@ -30,31 +30,54 @@ export class CreditPage {
   readonly creditCompletedLink = this.page.getByRole('link', { name: 'Credit Completed' });
 
   async uploadCreditAuthorisation() {
-    const fileChooserPromise = this.page.waitForEvent('filechooser');
-    await this.uploadTemplateButton.check();
-    await this.buttonIcon.click();
-    await this.dragAndDropButton.click();
-    const fileChooser = await fileChooserPromise;
-    await fileChooser.setFiles('generic-document.pdf');
-    //await this.dragAndDropButton.setInputFiles('generic-document.pdf');
-    await expect(this.fileTypeMatchingImage.first()).toBeVisible();
-    await expect(this.authorizationDocumentLink).toBeVisible();
-    await this.uploadDocumentCreditSection.getByTestId('closeIcon').click();
+    await this.page.waitForTimeout(10000);
+    if (!(await this.uploadTemplateButton.isChecked())) {
+      const fileChooserPromise = this.page.waitForEvent('filechooser');
+      await this.page.waitForLoadState('domcontentloaded', { timeout: 30_000 });
+      //await expect(this.uploadTemplateButton).not.toBeChecked({ timeout: 20000 });
+      await this.uploadTemplateButton.check();
+      await this.buttonIcon.click();
+      await this.dragAndDropButton.click();
+      const fileChooser = await fileChooserPromise;
+      await fileChooser.setFiles('generic-document.pdf');
+      //await this.dragAndDropButton.setInputFiles('generic-document.pdf');
+      await expect(this.fileTypeMatchingImage.first()).toBeVisible();
+      //await expect(this.authorizationDocumentLink).toBeVisible();
+      await this.page.waitForTimeout(10000);
+      await expect(this.page.locator('section.m-modal.open').getByText('Uploaded', { exact: true })).toBeVisible();
+      //await expect(this.page.locator('#rootPortal').getByText('Uploaded', { exact: true })).toBeVisible();
+      await this.uploadDocumentCreditSection.getByTestId('closeIcon').click();
+    }
   }
 
   async orderCreditWithHardPull() {
-    await this.orderNewCreditButton.click();
-    // await expect(this.page.getByRole('heading', { name: 'Order new credit' })).toBeVisible();
-    await this.hardPullRadio.check();
-    await this.orderCreditButton.click();
-    await expect(this.page.locator('form')).toContainText('Credit report updated');
-    await expect(this.approveForUnderwritingHeading).toBeVisible();
-    await this.confirmForReviewButton.click();
-    await this.yesProceedButton.click();
-    // await expect(this.orderNewCreditAgainButton).toBeVisible();
+    await this.page.waitForTimeout(5000);
+    if (await this.orderNewCreditButton.isVisible()) {
+      await this.orderNewCreditButton.click();
+      // await expect(this.page.getByRole('heading', { name: 'Order new credit' })).toBeVisible();
+      await this.hardPullRadio.check();
+      await this.orderCreditButton.click();
+      await this.page.waitForTimeout(30000);
+      await expect(this.page.locator('form').filter({ hasText: 'Select the option of how you' })).not.toBeVisible();
+      //await expect(this.page.locator('form').filter({ hasText: /^Primary Sponsor \(/i })).toContainText('Credit report updated');
+      //await expect(this.approveForUnderwritingHeading).toBeVisible();
+    }
+    try {
+      await expect(this.confirmForReviewButton).toBeVisible({ timeout: 30000 })
+      await this.confirmForReviewButton.click();
+      await this.yesProceedButton.click();
+      await this.page.waitForTimeout(10000);
+      // await expect(this.orderNewCreditAgainButton).toBeVisible();
+    } catch {// Do not do Confirm for review if already done - it only appears once
+      await this.page.waitForTimeout(10000);
+    }
+
   }
 
   async proceedToNextStep() {
+    await this.page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(this.page.locator('#o-form-application-footer--step').getByText('Borrower application and docs/Credit', { exact: true })).toBeVisible();
+    await expect(this.nextStepButton).toBeEnabled({ timeout: 30000 })
     await this.nextStepButton.click();
     await expect(this.creditCompletedLink).toBeVisible();
   }

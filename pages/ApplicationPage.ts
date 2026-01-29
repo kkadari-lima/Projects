@@ -32,11 +32,17 @@ export class ApplicationPage {
       //await this.page.getByLabel('Anticipated completion').selectOption('Less than 13 Months');
     }
     await this.propertyTypeWillChangeNo.check();
+    await this.page.waitForTimeout(1000);
     await this.isPropertyRequireAnyZoningChangesNo.check();
+    await this.page.waitForTimeout(1000);
     await this.subdivideOrPartialReleasesNo.check();
+    await this.page.waitForTimeout(1000);
     await this.removeTwoOrMoreLoadBearingWallsNo.check();
+    await this.page.waitForTimeout(1000);
     await this.addingLivableSquareFootageNo.check();
+    await this.page.waitForTimeout(1000);
     await this.expandingTheBuildingEnvelopeNo.check();
+    await this.page.waitForTimeout(1000);
     await this.anticipatedCompletionSelect.selectOption('Less than 13 Months');
 
     if (quote.loanProduct === 'New Construction') {
@@ -48,7 +54,9 @@ export class ApplicationPage {
     //await this.page.waitForLoadState('networkidle', { timeout: 40_000 });
     //await this.page.waitForLoadState('domcontentloaded', { timeout: 40_000 });
     //await this.page.waitForTimeout(20000);
-    await expect(this.page.locator('.loading-spinner')).toBeHidden({ timeout: 60000 });
+    //await this.page.pause();
+    await expect(this.page.locator('#o-form-application-footer--step').getByText('Application', { exact: true })).toBeVisible();
+    //await expect(this.page.locator('.loading-spinner')).toBeHidden({ timeout: 60000 });
     await this.nextStepButton.click();
     await expect(this.applicationCompletedLink).toBeVisible();
   }

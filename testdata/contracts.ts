@@ -114,7 +114,7 @@ export interface Address {
     firstline: string,
     city: string,
     state: string,
-    zipcode: number
+    zipcode: string
 }
 
 export interface BaseCustomer {
@@ -154,7 +154,7 @@ export interface PropertyDetails {
     address: string,
     city: string,
     state: string,
-    zipCode: number
+    zipCode: string
 }
 
 export interface Borrower {
