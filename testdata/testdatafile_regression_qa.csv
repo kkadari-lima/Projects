@@ -1,2 +1,2 @@
 ﻿username,password,applicationUrl,loanProduct,loanPurpose,dologin,doquote,doloan,doapplication,dodocumentUpload,doapplAndAuthorisation,doContacts,doAppraisal,doCredit,doSubmit,dofinaldocumentUpload
-Productioncoordinator@opx.com,*Prueba123,https://retail-ui-qa-a5dxb3hjbfcbhke2.z01.azurefd.net/,BridgePlus,Purchase,yes,no,no,no,no,no,no,no,no,yes,yes
+Productioncoordinator@opx.com,*Prueba123,https://retail-ui-qa-a5dxb3hjbfcbhke2.z01.azurefd.net/,BridgePlus,Purchase,yes,no,yes,yes,yes,yes,yes,yes,yes,yes,yes

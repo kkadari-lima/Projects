@@ -42,7 +42,7 @@ tests.forEach((row: any) => {
         // Login
         if (quote.dologin == 'yes') {
             await loginPage.login(quote.username, quote.password, quote.applicationUrl);
-            await dashboardPage.searchLoan('Quote-F214RTWL');
+            //await dashboardPage.searchLoan('Quote-F214RTWL');
         }
         if (quote.doloan == 'yes') {
             await loanPage.startNewLoanApplication(quote);
